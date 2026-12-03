@@ -1,123 +1,375 @@
-<p align="center">
-    <img width="64" height="64" alt="AstroBox 图标" src="https://github.com/user-attachments/assets/26dc2938-afc9-4a09-8f19-ee675e36cfa5" />
-</p>
-<h1 align="center">AstroBox</h1>
-<p align="center">Rust 驱动的下一代可穿戴生态工具箱，聚焦第三方应用的安装、调试与分发。</p>
-<p align="center">
-    <a href="https://github.com/AstralSightStudios/AstroBox-Public">Legacy 版本</a> ·
-    <a href="src-tauri">Rust Workspace</a> ·
-    <a href="web">Web 前端</a>
-</p>
-<p align="center">
-    <img src="https://img.shields.io/badge/rust-1.90.0%20+-orange.svg?style=flat-square" alt="Rust 1.90.0+">
-    <img src="https://img.shields.io/badge/tauri-v2-lightgrey.svg?style=flat-square" alt="Tauri v2">
-    <img src="https://img.shields.io/badge/license-AGPLv3-red.svg?style=flat-square" alt="license gpl-v3">
-    <img src="https://img.shields.io/badge/pnpm-required-02ACFA.svg?style=flat-square" alt="pnpm required">
-</p>
+# AstroBox Headless
 
----
+A headless AstroBox daemon and CLI for Xiaomi wearables, built as a clean, driver-oriented split of the public AstroBox-NG protocol stack. No Tauri, CEF, webview, React frontend, hot-update layer, or file picker.
 
-> 这是 AstroBox (Legacy) 的完全重构版本，AstroBox-NG (next-generation) 将继续演化为一个可插拔、跨平台、极速部署的穿戴设备强力辅助工具。
+The daemon owns Bluetooth, device sessions, driver dispatch, installs, profiles, and the event journal. `astroboxctl` is a thin client over a private Unix socket.
 
-## 项目成就
-该项目达成了多个“全球首个”，具体有：
-1.	全球首个使用 Rust 语言 **同时在 Windows、macOS、Linux、Android** 等多平台上实现 **经典蓝牙 SPP 通信** 的项目，实现了系统级跨平台蓝牙协议统一。
-2.	全球首个在 **PC 与 iOS 平台** 上成功实现 **小米穿戴设备连接及第三方资源安装** 的项目，打破了官方生态封闭限制，构建出开放互联的新范式。
-3.	全球首个使用 Rust 语言实现 **基于 Vela 系统的小米穿戴设备蓝牙通信协议栈近 99% 完整还原** 的项目。
-4.	全球首个将 **WIT + WebAssembly System Interface（WASI**） 驱动的插件系统 **深度集成进 Tauri 应用** 并投入移动端使用的生产环境的项目，开创了桌面与 WebAssembly 融合的新形态。
+## Status
 
-## 技术特性
-1. 核心与平台无关，使用高可扩展性的ECS架构，支持多设备同时连接
-2. App端基于Tauri框架，可在Windows、macOS、Linux、Android、iOS五大平台上运行
-3. Core针对WebAssembly特别适配，支持浏览器端与单片机平台运行
-4. 基于wit / wasi技术栈的插件系统，提供近乎原生级别的插件性能
-5. 具有抽象IPC层的由Rsbuild + React构建的现代化Web前端
+Implemented:
 
-## 实机效果
+- Generic saved-device profiles with driver, transport, model, auto-connect, and last-seen tracking.
+- AstroBox driver registry with a Xiaomi driver.
+- SPP and BLE transports.
+- Auto transport selection with SPP-to-BLE fallback.
+- BR/EDR and BLE discovery.
+- Saved-device scan and connect.
+- Last-used and default-device selection.
+- Automatic startup reconnect when `auto_connect` is enabled.
+- Multiple connected devices in one daemon.
+- SQLite profiles, secrets, settings, jobs, and events.
+- Automatic migration from the old TOML/secrets layout.
+- Quick-app install, list, launch, and remove.
+- Watchface install.
+- Persistent install history.
+- Event journal and `events --follow`.
+- systemd user service with socket activation.
 
-<p align="center">
-    <a href="images/screenshot_home.png">
-        <img width="23%" src="images/screenshot_home.png" alt="AstroBox 首页">
-    </a>
-    <a href="images/screenshot_resources.png">
-        <img width="23%" src="images/screenshot_resources.png" alt="AstroBox 资源社区">
-    </a>
-    <a href="images/screenshot_device.png">
-        <img width="23%" src="images/screenshot_device.png" alt="AstroBox 设备管理">
-    </a>
-    <a href="images/screenshot_settings.png">
-        <img width="23%" src="images/screenshot_settings.png" alt="AstroBox 设置">
-    </a>
-</p>
+Reserved:
 
-## 下载
+- Vivo driver. The `vivo` driver name and transport/options boundary exist, but the driver is not registered yet.
+- Non-Linux transports. The core is portable; the transport crate currently implements BlueZ.
 
-<p align="center">
-    <a href="https://apps.apple.com/us/app/astrobox-wearable-toolkit/id6785374105">
-        <img
-            height="54"
-            alt="在 App Store 下载"
-            src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/zh-cn?size=250x83"
-        >
-    </a>
-    <br/>
-    <a href="https://github.com/AstralSightStudios/AstroBox-NG/releases">
-        <img
-            height="54"
-            alt="从 GitHub Releases 下载"
-            src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20Android-GitHub%20Releases-24292f?style=for-the-badge&logo=github&logoColor=white"
-        >
-    </a>
-</p>
+## Architecture
 
-## 项目架构
-基于团队自行开发的多仓管理工具 [ABTools](./abtools) 进行多仓库开发，其中部分仓库开源，部分闭源。
-
-## 开源协议 / License
-此项目以AGPL 3.0授权，但包含额外条款。
-This project is licensed under AGPL 3.0, but includes additional terms.
-
-### 额外条款 / Additional Terms
-根据AGPL 3.0所述可选附加条款，本项目额外附加署名要求，使用此项目需在遵守AGPL 3.0条款后额外为此项目添加署名，署名包括但不限于本项目仓库地址，作者名等。
-
-注: 附加条款以中文版为准，其他语言仅供参考！
-
-According to the optional additional terms stated in AGPL 3.0, this project includes an additional attribution requirement. When using this project, after complying with the terms of AGPL 3.0, you must also add attribution for this project, which includes but is not limited to the project repository address, the author's name, etc.
-
-Note: The additional terms are based on the Chinese version. Other languages are for reference only!
-
-## 快速上手
-
-### 环境要求
-- Rust Toolchain 1.90.0+（需启用 2024 edition 与 resolver = "3"）
-- Python 3
-- Node.js 与 [pnpm](https://pnpm.io/)（**强制使用 pnpm**）
-- Git（别让我发现你没装它）
-
-### 克隆仓库
-```shell
-git clone https://github.com/AstralSightStudios/AstroBox-NG
-cd AstroBox-NG
+```text
+astroboxctl
+    │  JSON-RPC over Unix socket
+    ▼
+astroboxd
+    ├── profile store (SQLite)
+    ├── multi-device session map
+    ├── driver registry
+    │     └── xiaomi driver
+    ├── install jobs
+    └── event journal
+            │
+            ▼
+     SPP / BLE transport
+            │
+            ▼
+        wearable
 ```
 
-### 初始化工作区
-```shell
-python abtools.py init
-
-# 拥有私有模块访问权限时：
-python abtools.py init --private
+```text
+crates/
+  astrobox-types/            Shared profile, driver, transport, job, event types
+  astrobox-core/             Xiaomi protocol, auth, SAR, MASS, install
+  astrobox-pb/               Generated Xiaomi protobuf bindings
+  astrobox-vivo-msgpack/     Protocol dependency of astrobox-core
+  astrobox-transport/        SPP + BLE transport, discovery
+  astrobox-store/            SQLite profiles, secrets, settings, jobs, events
+  astrobox-ipc/              JSON-RPC framing and Unix socket client/server
+  astrobox-daemon/           astroboxd, sessions, drivers, install orchestration
+  astrobox-cli/              astroboxctl
+packaging/systemd/           User service and socket units
+docs/                        Architecture, operations, migration, drivers, validation
 ```
 
-## 开发
+## Generic device model
 
-> 在执行任何编译操作前，请确保 Rust 工具链满足最低版本要求。
-
-### CoreLib
-```shell
-cargo test -p corelib --manifest-path src-tauri/Cargo.toml
+```text
+DeviceProfile
+  id
+  name
+  address
+  driver          xiaomi | vivo
+  transport       auto | spp | ble
+  model
+  auto_connect
+  last_seen
+  last_connected
+  options
+    sar_version
+    channels
+    force_android
+    mtu
 ```
 
-### Tauri App（闭源）
-```shell
-python abtools.py dev --tauri
+No model or address is hardcoded. The Xiaomi defaults are driver defaults, not Watch 6 defaults.
+
+## Discovery and saved devices
+
+Scan both transports:
+
+```bash
+astroboxctl device scan --seconds 10 --transport auto
 ```
+
+Scan only BR/EDR or BLE:
+
+```bash
+astroboxctl device scan --seconds 10 --transport spp
+astroboxctl device scan --seconds 10 --transport ble
+```
+
+Saved devices are marked `saved` in scan output. Scan results update `last_seen` for matching profiles.
+
+Add or update a profile:
+
+```bash
+astroboxctl device add \
+  --address E8:E6:09:CA:0C:30 \
+  --name 'REDMI Watch 6 0C30' \
+  --driver xiaomi \
+  --transport auto \
+  --auto-connect \
+  --authkey-stdin
+```
+
+The auth key is read from standard input and stored in SQLite with restricted file permissions. It is never returned by `device list`, `device info`, or `daemon.info`.
+
+## Connect
+
+Connect the last device, the default device, or the only saved device:
+
+```bash
+astroboxctl device connect
+```
+
+Prefer the last-used device:
+
+```bash
+astroboxctl device connect --last
+```
+
+Scan for any saved device, then connect the last/default match:
+
+```bash
+astroboxctl device connect --saved --retry 20
+```
+
+Connect by id or address:
+
+```bash
+astroboxctl device connect E8:E6:09:CA:0C:30
+```
+
+`--retry` retries after a short scan, which wakes a sleeping wearable.
+
+The default transport is `auto`: try SPP, then BLE. A saved profile can pin `--transport spp` or `--transport ble`.
+
+## Multiple devices
+
+Multiple sessions can be connected at once:
+
+```bash
+astroboxctl device connect <id-a>
+astroboxctl device connect <id-b>
+astroboxctl device list
+```
+
+Target a specific device:
+
+```bash
+astroboxctl device apps --device <id-a>
+astroboxctl device app open <package> --device <id-a>
+astroboxctl install app.rpk --device <id-a> --wait
+astroboxctl device disconnect <id-a>
+```
+
+Disconnect everything:
+
+```bash
+astroboxctl device disconnect --all
+```
+
+## Device management
+
+```bash
+astroboxctl device list
+astroboxctl device info <id>
+astroboxctl device default <id>
+astroboxctl device remove <id>
+astroboxctl device forget <id>
+```
+
+`device list` shows connection state, auth availability, driver, transport, default marker, and auto-connect marker.
+
+## Install
+
+```bash
+astroboxctl install ROADASSIST_COMPANION/dist/com.roadassist.mobile.debug.0.6.0-beta.10.rpk --wait
+```
+
+The RPK manifest supplies the package name. The daemon reads the file directly; nothing is uploaded over HTTP.
+
+Watchface:
+
+```bash
+astroboxctl install watchface.mwz --type watchface --watchface-id 123456789
+```
+
+Jobs persist in SQLite:
+
+```bash
+astroboxctl queue list
+astroboxctl queue status <job-id>
+```
+
+A daemon restart marks unfinished jobs as failed instead of leaving them permanently running.
+
+## Events
+
+The daemon records structured events:
+
+```bash
+astroboxctl events
+astroboxctl events --follow
+astroboxctl --json events --after 0
+```
+
+Event kinds include:
+
+```text
+device.saved
+device.removed
+device.connected
+device.connect_failed
+device.disconnected
+install.queued
+install.succeeded
+install.failed
+```
+
+## Settings
+
+```bash
+astroboxctl config get
+astroboxctl config set auto_connect true
+astroboxctl config set auto_connect false
+```
+
+`auto_connect` makes the daemon attempt the configured/last device when it starts. It is off by default. A profile can also be marked with `--auto-connect`; that profile is preferred for startup.
+
+To make startup automatic, enable the service as well as the socket:
+
+```bash
+systemctl --user enable astroboxd.service
+```
+
+## State
+
+Default paths:
+
+```text
+$XDG_STATE_HOME/astroboxd/astroboxd.sqlite3
+$XDG_STATE_HOME/astroboxd/
+```
+
+If `XDG_STATE_HOME` is unset, the directory is `~/.local/state/astroboxd`.
+
+- Directory: `0700`
+- Database: `0600`
+- Legacy `config.toml` and `secrets.json` are imported once and renamed `.migrated`.
+
+The database contains profiles, auth keys, settings, jobs, and events. Back it up as a secret.
+
+## Security model
+
+- Unix socket at `$XDG_RUNTIME_DIR/astroboxd.sock`, mode `0600`.
+- Peer UID checked with `SO_PEERCRED`.
+- No TCP listener, bearer token, pairing flow, or local API control toggle.
+- Auth keys are only in the SQLite database, never in IPC responses.
+- The CLI imports keys from standard input, not command-line arguments.
+
+## Build
+
+Requirements:
+
+- Rust 1.90, pinned by `rust-toolchain.toml`.
+- BlueZ and D-Bus.
+- A compatible wearable.
+
+```bash
+cargo build --release -p astrobox-daemon -p astrobox-cli
+```
+
+The toolchain file includes `rust-analyzer`, `rust-src`, and `rustfmt` so VS Code uses the matching language server.
+
+Binaries:
+
+```text
+target/release/astroboxd
+target/release/astroboxctl
+```
+
+## Install
+
+```bash
+./scripts/install-user.sh
+```
+
+This installs the binaries and user units, reloads systemd, and enables `astroboxd.socket`.
+
+Check:
+
+```bash
+systemctl --user status astroboxd.socket
+systemctl --user status astroboxd.service
+journalctl --user -u astroboxd -f
+```
+
+The socket starts the daemon on first use. Enabling `astroboxd.service` separately makes it start at login for auto-connect.
+
+## IPC
+
+Newline-delimited JSON-RPC over the Unix socket:
+
+```json
+{"id":1,"method":"device.list","params":{}}
+```
+
+Methods:
+
+```text
+daemon.info
+device.add
+device.remove
+device.list
+device.info
+device.default
+device.scan
+device.connect
+device.disconnect
+device.apps.list
+device.app.open
+device.app.remove
+install.start
+install.status
+queue.list
+config.get
+config.set
+events.poll
+```
+
+`--json` is available on every CLI command.
+
+## RoadAssist workflow
+
+```bash
+systemctl --user start astroboxd.socket
+astroboxctl device connect --saved --retry 20
+astroboxctl install ROADASSIST_COMPANION/dist/com.roadassist.mobile.debug.0.6.0-beta.10.rpk --wait
+astroboxctl device apps
+astroboxctl device app open com.roadassist.mobile
+astroboxctl device disconnect
+```
+
+The last step releases the SPP link so another manager can connect.
+
+## Limitations
+
+- Linux only for transport.
+- Xiaomi driver is the only registered driver. The Vivo driver boundary is present but not implemented.
+- BLE connection is implemented but has only been exercised by discovery in this environment; the tested watch path is SPP.
+- One active install per device.
+- A running MASS transfer is not cancellable mid-packet.
+- The event journal is append-only and currently has no retention command.
+- Community resource browsing, accounts, and firmware update UI are out of scope.
+
+## Upstream and license
+
+This workspace vendors the public AstroBox-NG core modules and follows AGPL-3.0-or-later with the upstream attribution requirement.
+
+See `LICENSE`, `NOTICE`, and `docs/UPSTREAM.md`.

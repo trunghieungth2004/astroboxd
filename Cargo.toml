@@ -1,0 +1,27 @@
+[workspace]
+members = [
+    "crates/astrobox-types",
+    "crates/astrobox-core",
+    "crates/astrobox-pb",
+    "crates/astrobox-vivo-msgpack",
+    "crates/astrobox-transport",
+    "crates/astrobox-store",
+    "crates/astrobox-ipc",
+    "crates/astrobox-daemon",
+    "crates/astrobox-cli",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "signal", "fs"] }
+thiserror = "2"
+log = "0.4"
+env_logger = "0.11"

@@ -1,0 +1,22 @@
+AstroBox Headless
+=================
+
+This distribution vendors source from AstroBox-NG:
+
+  https://github.com/AstralSightStudios/AstroBox-NG
+  Copyright AstralSightStudios and AstroBox-NG contributors
+
+The following vendored crates retain the upstream implementation:
+
+  crates/astrobox-core
+  crates/astrobox-pb
+  crates/astrobox-vivo-msgpack
+
+The upstream project is licensed under AGPL-3.0-or-later with an additional
+attribution requirement. This distribution keeps the upstream license text in
+LICENSE and identifies the upstream project in README.md and in this notice.
+
+The headless transport, IPC, store, daemon, CLI, packaging, and documentation
+were written for this distribution.
+
+No warranty is provided. Use at your own risk.

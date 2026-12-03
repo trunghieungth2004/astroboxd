@@ -1,0 +1,12 @@
+[Unit]
+Description=AstroBox daemon socket
+Documentation=https://github.com/AstralSightStudios/AstroBox-NG
+
+[Socket]
+ListenStream=%t/astroboxd.sock
+SocketMode=0600
+DirectoryMode=0700
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,26 @@
+[Unit]
+Description=AstroBox wearable daemon
+Documentation=https://github.com/AstralSightStudios/AstroBox-NG
+Requires=astroboxd.socket
+After=bluetooth.target astroboxd.socket
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/astroboxd
+Restart=on-failure
+RestartSec=2
+Environment=RUST_LOG=info
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+StateDirectory=astroboxd
+StateDirectoryMode=0700
+RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+
+[Install]
+WantedBy=default.target
